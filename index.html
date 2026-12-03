@@ -1,156 +1,28 @@
-< !DOCTYPE html >
-< html
-lang = "zh-CN" >
-< head >
-< meta
-charset = "UTF-8" >
-< meta
-name = "viewport"
-content = "width=device-width, initial-scale=1.0" >
-< title > 井字棋
-AI - 永不输的对手 < / title >
-< link
-rel = "stylesheet"
-href = "style.css" >
-< link
-rel = "stylesheet"
-href = "https://pyscript.net/releases/2024.5.1/core.css" >
-< script
-type = "module"
-src = "https://pyscript.net/releases/2024.5.1/core.js" > < / script >
-< / head >
-< body >
-< div
-
-
-class ="container" >
-
-< h1 > 井字棋
-AI < / h1 >
-< p
-
-
-class ="subtitle" > 基于极大极小算法的完美博弈 < / p >
-
-< !-- 设置面板 -->
-< div
-id = "setup-panel"
-
-
-class ="panel" >
-
-< h2 > 游戏设置 < / h2 >
-< div
-
-
-class ="setting-group" >
-
-< label > 选择难度： < / label >
-< select
-id = "difficulty" >
-< option
-value = "easy" > 简单（随机走棋） < / option >
-< option
-value = "medium" > 中等（偶尔失误） < / option >
-< option
-value = "hard"
-selected > 困难（完美博弈） < / option >
-< / select >
-< / div >
-< div
-
-
-class ="setting-group" >
-
-< label > 选择先手： < / label >
-< select
-id = "first-player" >
-< option
-value = "X" > 我执
-X（先手） < / option >
-< option
-value = "O" > 我执
-O（后手） < / option >
-< / select >
-< / div >
-< button
-id = "start-btn"
-
-
-class ="btn btn-primary" > 开始游戏 < / button >
-
-< / div >
-
-< !-- 游戏面板 -->
-< div
-id = "game-panel"
-
-
-class ="panel hidden" >
-
-< div
-
-
-class ="status-bar" >
-
-< span
-id = "status-text" > 你的回合 < / span >
-< span
-id = "score-text" > X: 0 | O: 0 | 平局: 0 < / span >
-< / div >
-
-< div
-id = "board"
-
-
-class ="board" > < / div >
-
-< div
-
-
-class ="controls" >
-
-< button
-id = "restart-btn"
-
-
-class ="btn" > 重新开始 < / button >
-
-< button
-id = "back-btn"
-
-
-class ="btn" > 返回设置 < / button >
-
-< / div >
-< / div >
-
-< !-- 结果弹窗 -->
-< div
-id = "result-modal"
-
-
-class ="modal hidden" >
-
-< div
-
-
-class ="modal-content" >
-
-< h2
-id = "result-title" > 游戏结束 < / h2 >
-< p
-id = "result-message" > < / p >
-< button
-id = "play-again-btn"
-
-
-class ="btn btn-primary" > 再来一局 < / button >
-
-< / div >
-< / div >
-< / div >
-
-<script src="script.js"></script>
-< / body >
-< / html >
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>井字棋 AI - 永不输的对手</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: "Microsoft YaHei", sans-serif;
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+  color: #eee;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+.container { text-align: center; max-width: 500px; width: 100%; }
+h1 { font-size: 2rem; margin-bottom: 8px; color: #4ecca3; }
+.subtitle { color: #888; margin-bottom: 24px; font-size: 0.9rem; }
+.panel {
+  background: rgba(255,255,255,0.05);
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 20px;
+}
+.panel h2 { font-size: 1rem; margin-bottom: 12px; color: #4ecc
