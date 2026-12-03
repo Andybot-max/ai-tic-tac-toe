@@ -25,4 +25,274 @@ h1 { font-size: 2rem; margin-bottom: 8px; color: #4ecca3; }
   padding: 16px;
   margin-bottom: 20px;
 }
-.panel h2 { font-size: 1rem; margin-bottom: 12px; color: #4ecc
+.panel h2 { font-size: 1rem; margin-bottom: 12px; color: #4ecca3; }
+#board {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  max-width: 300px;
+  margin: 0 auto 20px;
+}
+.cell {
+  aspect-ratio: 1;
+  background: rgba(255,255,255,0.08);
+  border: none;
+  border-radius: 8px;
+  font-size: 2.5rem;
+  font-weight: bold;
+  color: #eee;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.1s;
+}
+.cell:hover:not(:disabled) { background: rgba(255,255,255,0.15); }
+.cell:active:not(:disabled) { transform: scale(0.95); }
+.cell:disabled { cursor: not-allowed; }
+.cell.x { color: #4ecca3; }
+.cell.o { color: #e94560; }
+.cell.win { background: rgba(78,204,163,0.3); }
+#status { font-size: 1.1rem; margin-bottom: 16px; min-height: 1.5em; }
+button.btn {
+  background: #4ecca3;
+  color: #1a1a2e;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 24px;
+  font-size: 1rem;
+  font-weight: bold;
+  cursor: pointer;
+  margin: 4px;
+  transition: transform 0.1s;
+}
+button.btn:hover { transform: translateY(-2px); }
+button.btn.secondary { background: rgba(255,255,255,0.15); color: #eee; }
+select {
+  background: rgba(255,255,255,0.1);
+  color: #eee;
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 6px;
+  padding: 8px 12px;
+  font-size: 0.95rem;
+  cursor: pointer;
+}
+select option { background: #16213e; }
+.score { display: flex; justify-content: center; gap: 24px; margin-top: 12px; }
+.score div { font-size: 0.9rem; color: #aaa; }
+.score span { color: #4ecca3; font-weight: bold; }
+</style>
+
+<body>
+<div class="container">
+  <h1>井字棋 AI</h1>
+  <p class="subtitle">用 Minimax 算法驱动，永不输的对手</p>
+
+  <div class="panel">
+    <h2>难度设置</h2>
+    <select id="difficulty">
+      <option value="hard">困难（完美 AI，永不输）</option>
+      <option value="medium">中等（80% 最优）</option>
+      <option value="easy">简单（随机走法）</option>
+    </select>
+  </div>
+
+  <div id="status">你的回合（X）</div>
+  <div id="board"></div>
+
+  <button class="btn" onclick="resetGame()">重新开始</button>
+  <button class="btn secondary" onclick="aiFirst()">AI 先手</button>
+
+  <div class="panel">
+    <h2>战绩</h2>
+    <div class="score">
+      <div>你赢：<span id="wins">0</span></div>
+      <div>平局：<span id="draws">0</span></div>
+      <div>AI 赢：<span id="losses">0</span></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const HUMAN = 'X';
+const AI = 'O';
+const LINES = [
+  [0,1,2],[3,4,5],[6,7,8],
+  [0,3,6],[1,4,7],[2,5,8],
+  [0,4,8],[2,4,6]
+];
+
+let board, gameOver, scores;
+
+function init() {
+  board = Array(9).fill(null);
+  gameOver = false;
+  scores = { wins: 0, draws: 0, losses: 0 };
+  renderBoard();
+  updateStatus('你的回合（X）');
+}
+
+function renderBoard() {
+  const el = document.getElementById('board');
+  el.innerHTML = '';
+  for (let i = 0; i < 9; i++) {
+    const btn = document.createElement('button');
+    btn.className = 'cell' + (board[i] ? ' ' + board[i].toLowerCase() : '');
+    btn.textContent = board[i] || '';
+    btn.disabled = gameOver || !!board[i];
+    btn.onclick = () => humanMove(i);
+    el.appendChild(btn);
+  }
+}
+
+function updateStatus(msg) {
+  document.getElementById('status').textContent = msg;
+}
+
+
+function humanMove(i) {
+  if (gameOver || board[i]) return;
+  board[i] = HUMAN;
+  if (checkEnd()) return;
+  renderBoard();
+  updateStatus('AI 思考中...');
+  setTimeout(aiMove, 300);
+}
+
+function aiMove() {
+  if (gameOver) return;
+  const diff = document.getElementById('difficulty').value;
+  let move;
+  if (diff === 'easy') {
+    move = randomMove();
+  } else if (diff === 'medium') {
+    move = Math.random() < 0.8 ? bestMove() : randomMove();
+  } else {
+    move = bestMove();
+  }
+  if (move !== null) {
+    board[move] = AI;
+  }
+  checkEnd();
+  renderBoard();
+}
+
+function aiFirst() {
+  init();
+  board[4] = AI;
+  renderBoard();
+  updateStatus('你的回合（X）');
+}
+
+function randomMove() {
+  const empty = board.map((v, i) => v === null ? i : null).filter(v => v !== null);
+  return empty.length ? empty[Math.floor(Math.random() * empty.length)] : null;
+}
+
+function bestMove() {
+  let bestScore = -Infinity;
+  let move = null;
+  for (let i = 0; i < 9; i++) {
+    if (board[i] === null) {
+      board[i] = AI;
+      const score = minimax(board, 0, false);
+      board[i] = null;
+      if (score > bestScore) {
+        bestScore = score;
+        move = i;
+      }
+    }
+  }
+  return move;
+}
+
+function minimax(b, depth, isMax) {
+  const winner = getWinner(b);
+  if (winner === AI) return 10 - depth;
+  if (winner === HUMAN) return depth - 10;
+  if (b.every(c => c !== null)) return 0;
+
+  if (isMax) {
+    let best = -Infinity;
+    for (let i = 0; i < 9; i++) {
+      if (b[i] === null) {
+        b[i] = AI;
+        best = Math.max(best, minimax(b, depth + 1, false));
+        b[i] = null;
+      }
+    }
+    return best;
+  } else {
+    let best = Infinity;
+    for (let i = 0; i < 9; i++) {
+      if (b[i] === null) {
+        b[i] = HUMAN;
+        best = Math.min(best, minimax(b, depth + 1, true));
+        b[i] = null;
+      }
+    }
+    return best;
+  }
+}
+
+function getWinner(b) {
+  for (const [a, c, d] of LINES) {
+    if (b[a] && b[a] === b[c] && b[a] === b[d]) return b[a];
+  }
+  return null;
+}
+
+
+function checkEnd() {
+  const winner = getWinner(board);
+  if (winner) {
+    gameOver = true;
+    highlightWin();
+    if (winner === HUMAN) {
+      scores.wins++;
+      updateStatus('你赢了！');
+    } else {
+      scores.losses++;
+      updateStatus('AI 赢了！');
+    }
+    updateScores();
+    renderBoard();
+    return true;
+  }
+  if (board.every(c => c !== null)) {
+    gameOver = true;
+    scores.draws++;
+    updateStatus('平局！');
+    updateScores();
+    renderBoard();
+    return true;
+  }
+  return false;
+}
+
+function highlightWin() {
+  const winLine = LINES.find(([a, c, d]) =>
+    board[a] && board[a] === board[c] && board[a] === board[d]
+  );
+  if (winLine) {
+    const cells = document.querySelectorAll('.cell');
+    winLine.forEach(i => cells[i].classList.add('win'));
+  }
+}
+
+function updateScores() {
+  document.getElementById('wins').textContent = scores.wins;
+  document.getElementById('draws').textContent = scores.draws;
+  document.getElementById('losses').textContent = scores.losses;
+}
+
+function resetGame() {
+  const s = scores;
+  init();
+  scores = s;
+  updateScores();
+}
+
+init();
+</script>
+</body>
+</html>
+
+
