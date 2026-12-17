@@ -302,7 +302,7 @@ function minimax(b, depth, isMax, alpha, beta) {
     if (winner === HUMAN) return depth - 1000;
     if (b.every(c => c !== null)) return 0;
 
-    if (depth >= 4) return evaluate(b, isMax);
+    if (depth >= 3) return evaluate(b, isMax);
 
     if (isMax) {
       let best = -Infinity;
