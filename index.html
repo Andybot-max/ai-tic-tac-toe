@@ -28,9 +28,9 @@ h1 { font-size: 2rem; margin-bottom: 8px; color: #4ecca3; }
 .panel h2 { font-size: 1rem; margin-bottom: 12px; color: #4ecca3; }
 #board {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   gap: 8px;
-  max-width: 300px;
+  max-width: 400px;
   margin: 0 auto 20px;
 }
 .cell {
@@ -38,7 +38,7 @@ h1 { font-size: 2rem; margin-bottom: 8px; color: #4ecca3; }
   background: rgba(255,255,255,0.08);
   border: none;
   border-radius: 8px;
-  font-size: 2.5rem;
+  font-size: 1.8rem;
   font-weight: bold;
   color: #eee;
   cursor: pointer;
@@ -113,16 +113,28 @@ select option { background: #16213e; }
 <script>
 const HUMAN = 'X';
 const AI = 'O';
-const LINES = [
-  [0,1,2],[3,4,5],[6,7,8],
-  [0,3,6],[1,4,7],[2,5,8],
-  [0,4,8],[2,4,6]
-];
+const SIZE = 5;
+const WIN_LEN = 4;
+const TOTAL = SIZE*SIZE;
+const LINES = [];
+for (let r = 0; r < SIZE; r++) {
+ for (let c = 0; c < SIZE; c++) {
+  if (c + WIN_LEN <= SIZE)
+    LINES.push([0,1,2,3].map(k => r*SIZE + c + k));
+  if (r + WIN_LEN <= SIZE)
+    LINES.push([0,1,2,3].map(k => (r+k)*SIZE + c));
+  if (r + WIN_LEN <= SIZE && c + WIN_LEN <= SIZE) {
+    LINES.push([0,1,2,3].map(k => (r+k) * SIZE + c + k));
+    LINES.push([0,1,2,3].map(k => (r+k) * SIZE + c - k));
+  }
+ }
+}
+
 
 let board, gameOver, scores;
 
 function init() {
-  board = Array(9).fill(null);
+  board = Array(TOTAL).fill(null);
   gameOver = false;
   scores = { wins: 0, draws: 0, losses: 0 };
   renderBoard();
@@ -132,7 +144,7 @@ function init() {
 function renderBoard() {
   const el = document.getElementById('board');
   el.innerHTML = '';
-  for (let i = 0; i < 9; i++) {
+  for (let i = 0; i < TOTAL; i++) {
     const btn = document.createElement('button');
     btn.className = 'cell' + (board[i] ? ' ' + board[i].toLowerCase() : '');
     btn.textContent = board[i] || '';
@@ -176,7 +188,7 @@ function aiMove() {
 
 function aiFirst() {
   init();
-  board[4] = AI;
+  board[12] = AI;
   renderBoard();
   updateStatus('你的回合（X）');
 }
@@ -189,7 +201,7 @@ function randomMove() {
 function bestMove() {
   let bestScore = -Infinity;
   let move = null;
-  for (let i = 0; i < 9; i++) {
+  for (let i = 0; i < TOTAL; i++) {
     if (board[i] === null) {
       board[i] = AI;
       const score = minimax(board, 0, false);
@@ -211,7 +223,7 @@ function minimax(b, depth, isMax) {
 
   if (isMax) {
     let best = -Infinity;
-    for (let i = 0; i < 9; i++) {
+    for (let i = 0; i < TOTAL; i++) {
       if (b[i] === null) {
         b[i] = AI;
         best = Math.max(best, minimax(b, depth + 1, false));
@@ -221,7 +233,7 @@ function minimax(b, depth, isMax) {
     return best;
   } else {
     let best = Infinity;
-    for (let i = 0; i < 9; i++) {
+    for (let i = 0; i < TOTAL; i++) {
       if (b[i] === null) {
         b[i] = HUMAN;
         best = Math.min(best, minimax(b, depth + 1, true));
