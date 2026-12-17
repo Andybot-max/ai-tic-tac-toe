@@ -215,6 +215,8 @@ const LINES = [];
         LINES.push([0,1,2,3].map(k => (r + k) * SIZE + c));
       if (r + WIN_LEN <= SIZE && c + WIN_LEN <= SIZE) {
         LINES.push([0,1,2,3].map(k => (r + k) * SIZE + c + k));
+      }
+      if (r + WIN_LEN <= SIZE && c - WIN_LEN + 1 >= 0) {
         LINES.push([0,1,2,3].map(k => (r + k) * SIZE + c - k));
       }
     }
