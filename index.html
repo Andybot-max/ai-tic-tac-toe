@@ -190,5 +190,50 @@
             }
         }
     </style>
-</head>
+  </head>
+<body>
+    <h1> 10×10 连五棋 AI</h1>
+    
+    <div class="controls">
+        <select id="difficulty">
+            <option value="easy">简单</option>
+            <option value="medium">中等</option>
+            <option value="hard" selected>困难</option>
+        </select>
+        <button id="restart-btn">重新开始</button>
+        <button id="clear-btn" class="secondary">清空比分</button>
+    </div>
+
+    <div id="status-text">加载中...</div>
+    <div id="score-text">你: 0  AI: 0  平局: 0</div>
+
+    <div id="board"></div>
+
+    <div id="result-modal" class="hidden">
+        <div class="modal-content">
+            <h2 id="modal-text">游戏结束</h2>
+            <button id="modal-close">再来一局</button>
+        </div>
+    </div>
+
+    <div id="loading"> 正在加载 Python 环境...</div>
+
+    <!-- 加载 Pyodide -->
+    <script src="https://cdn.jsdelivr.net/pyodide/v0.24.1/full/pyodide.js"></script>
+    <script>
+        async function main() {
+            const pyodide = await loadPyodide();
+            document.getElementById('loading').style.display = 'none';
+            
+            // 加载 Python 脚本
+            const response = await fetch('script.py');
+            const code = await response.text();
+            await pyodide.runPythonAsync(code);
+        }
+        main();
+    </script>
+</body>
+</html>
+
+    
 
