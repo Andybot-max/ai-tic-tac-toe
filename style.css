@@ -20,7 +20,7 @@ body {
 }
 
 h1 {
-    font-size: 2.5rem;
+    font-size: 2rem;
     margin-bottom: 8px;
     background: linear-gradient(90deg, #00d9ff, #00ff88);
     -webkit-background-clip: text;
@@ -29,13 +29,13 @@ h1 {
 
 .subtitle {
     color: #888;
-    margin-bottom: 30px;
+    margin-bottom: 20px;
 }
 
 .panel {
     background: rgba(255,255,255,0.05);
     border-radius: 16px;
-    padding: 30px;
+    padding: 20px;
     backdrop-filter: blur(10px);
     border: 1px solid rgba(255,255,255,0.1);
 }
@@ -46,24 +46,24 @@ h1 {
 
 /* 设置面板 */
 .setting-group {
-    margin: 20px 0;
+    margin: 10px 0;
     text-align: left;
 }
 
 .setting-group label {
     display: block;
-    margin-bottom: 8px;
+    margin-bottom: 5px;
     color: #aaa;
 }
 
 .setting-group select {
     width: 100%;
-    padding: 12px;
+    padding: 8px;
     border-radius: 8px;
     border: 1px solid #444;
     background: #2a2a4a;
     color: #fff;
-    font-size: 16px;
+    font-size: 14px;
     cursor: pointer;
 }
 
@@ -71,8 +71,9 @@ h1 {
 .status-bar {
     display: flex;
     justify-content: space-between;
-    margin-bottom: 20px;
-    padding: 0 10px;
+    margin-bottom: 10px;
+    padding: 0 5px;
+    font-size: 14px;
 }
 
 #status-text {
@@ -82,35 +83,34 @@ h1 {
 
 #score-text {
     color: #888;
-    font-size: 14px;
 }
 
-/* 棋盘 */
+/* 棋盘 - 10×10 */
 .board {
     display: grid;
-    grid-template-columns: repeat(3, 100px);
-    grid-template-rows: repeat(3, 100px);
-    gap: 8px;
+    grid-template-columns: repeat(10, 36px);
+    grid-template-rows: repeat(10, 36px);
+    gap: 3px;
     justify-content: center;
-    margin: 20px auto;
+    margin: 15px auto;
 }
 
 .cell {
     background: rgba(255,255,255,0.08);
-    border-radius: 12px;
+    border-radius: 4px;
     display: flex;
     justify-content: center;
     align-items: center;
-    font-size: 3rem;
+    font-size: 1.2rem;
     font-weight: bold;
     cursor: pointer;
-    transition: all 0.2s ease;
-    border: 2px solid transparent;
+    transition: all 0.15s ease;
+    border: 1px solid transparent;
 }
 
 .cell:hover:not(.occupied) {
-    background: rgba(255,255,255,0.15);
-    transform: scale(1.05);
+    background: rgba(255,255,255,0.2);
+    transform: scale(1.08);
 }
 
 .cell.occupied {
@@ -119,31 +119,31 @@ h1 {
 
 .cell.x {
     color: #00d9ff;
-    text-shadow: 0 0 20px rgba(0,217,255,0.5);
+    text-shadow: 0 0 8px rgba(0,217,255,0.5);
 }
 
 .cell.o {
     color: #ff6b6b;
-    text-shadow: 0 0 20px rgba(255,107,107,0.5);
+    text-shadow: 0 0 8px rgba(255,107,107,0.5);
 }
 
 .cell.win-line {
     border-color: #00ff88;
-    background: rgba(0,255,136,0.15);
+    background: rgba(0,255,136,0.2);
     animation: pulse 0.5s ease infinite alternate;
 }
 
 @keyframes pulse {
     from { transform: scale(1); }
-    to { transform: scale(1.05); }
+    to { transform: scale(1.1); }
 }
 
 /* 按钮 */
 .btn {
-    padding: 12px 24px;
+    padding: 8px 16px;
     border: none;
     border-radius: 8px;
-    font-size: 16px;
+    font-size: 14px;
     cursor: pointer;
     transition: all 0.2s;
     background: rgba(255,255,255,0.1);
@@ -167,7 +167,7 @@ h1 {
 }
 
 .controls {
-    margin-top: 20px;
+    margin-top: 15px;
 }
 
 /* 弹窗 */
@@ -186,7 +186,7 @@ h1 {
 
 .modal-content {
     background: #2a2a4a;
-    padding: 40px;
+    padding: 30px;
     border-radius: 16px;
     text-align: center;
     border: 1px solid rgba(255,255,255,0.1);
@@ -205,22 +205,26 @@ h1 {
 }
 
 .modal-content h2 {
-    margin-bottom: 15px;
-    font-size: 2rem;
+    margin-bottom: 10px;
+    font-size: 1.5rem;
 }
 
 .modal-content p {
     color: #aaa;
-    margin-bottom: 25px;
+    margin-bottom: 20px;
 }
 
 /* 响应式 */
-@media (max-width: 400px) {
+@media (max-width: 500px) {
     .board {
-        grid-template-columns: repeat(3, 80px);
-        grid-template-rows: repeat(3, 80px);
+        grid-template-columns: repeat(10, 28px);
+        grid-template-rows: repeat(10, 28px);
+        gap: 2px;
     }
     .cell {
-        font-size: 2.5rem;
+        font-size: 0.9rem;
+    }
+    h1 {
+        font-size: 1.5rem;
     }
 }
