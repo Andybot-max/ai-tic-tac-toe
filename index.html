@@ -310,6 +310,176 @@ function updateScore(winner) {
     document.getElementById('scoreX').textContent = scores.X;
     document.getElementById('scoreO').textContent = scores.O;
 }
+function aiMove() {
+    if (gameOver) return;
+    
+    const depth = parseInt(document.getElementById('difficulty').value);
+    const bestMove = getBestMove(depth);
+    
+    if (bestMove !== -1) {
+        makeMove(bestMove, AI);
+    }
+}
+
+function getBestMove(depth) {
+    let bestScore = -Infinity;
+    let bestMove = -1;
+    
+    const moves = getCandidateMoves();
+    
+    // 先检查能否直接赢
+    for (const move of moves) {
+        board[move] = AI;
+        if (checkWin(AI)) {
+            board[move] = EMPTY;
+            return move;
+        }
+        board[move] = EMPTY;
+    }
+    
+    // 再检查是否需要堵对方
+    for (const move of moves) {
+        board[move] = HUMAN;
+        if (checkWin(HUMAN)) {
+            board[move] = EMPTY;
+            return move;
+        }
+        board[move] = EMPTY;
+    }
+    
+    // 新手难度：随机下一个候选位置
+    if (depth <= 1) {
+        return moves[Math.floor(Math.random() * moves.length)];
+    }
+    
+    // 使用 minimax 搜索
+    for (const move of moves) {
+        board[move] = AI;
+        const score = minimax(board, depth - 1, false, -Infinity, Infinity);
+        board[move] = EMPTY;
+        
+        if (score > bestScore) {
+            bestScore = score;
+            bestMove = move;
+        }
+    }
+    
+    return bestMove;
+}
+
+function minimax(board, depth, isMaximizing, alpha, beta) {
+    if (checkWin(AI)) return 10000 - depth * 100;
+    if (checkWin(HUMAN)) return -10000 + depth * 100;
+    if (depth === 0 || isBoardFull()) return evaluate(board);
+    
+    const moves = getCandidateMoves();
+    
+    if (isMaximizing) {
+        let maxScore = -Infinity;
+        for (const move of moves) {
+            board[move] = AI;
+            const score = minimax(board, depth - 1, false, alpha, beta);
+            board[move] = EMPTY;
+            maxScore = Math.max(maxScore, score);
+            alpha = Math.max(alpha, score);
+            if (beta <= alpha) break;
+        }
+        return maxScore;
+    } else {
+        let minScore = Infinity;
+        for (const move of moves) {
+            board[move] = HUMAN;
+            const score = minimax(board, depth - 1, true, alpha, beta);
+            board[move] = EMPTY;
+            minScore = Math.min(minScore, score);
+            beta = Math.min(beta, score);
+            if (beta <= alpha) break;
+        }
+        return minScore;
+    }
+}
+
+function evaluate(board) {
+    let score = 0;
+    
+    for (const line of winLines) {
+        const lineValues = line.map(i => board[i]);
+        const aiCount = lineValues.filter(v => v === AI).length;
+        const humanCount = lineValues.filter(v => v === HUMAN).length;
+        
+        if (aiCount > 0 && humanCount === 0) {
+            score += Math.pow(10, aiCount);
+        } else if (humanCount > 0 && aiCount === 0) {
+            score -= Math.pow(10, humanCount);
+        }
+    }
+    
+    // 中心位置加分（10×10 的中心是 4,5 行 × 4,5 列）
+    const centerIndices = [
+        4 * SIZE + 4, 4 * SIZE + 5,
+        5 * SIZE + 4, 5 * SIZE + 5
+    ];
+    centerIndices.forEach(i => {
+        if (board[i] === AI) score += 5;
+        if (board[i] === HUMAN) score -= 5;
+    });
+    
+    return score;
+}
+
+// 候选位置剪枝：只考虑已有棋子周围 2 格内的空位
+function getCandidateMoves() {
+    const candidates = new Set();
+    const hasStone = board.some(cell => cell !== EMPTY);
+    
+    if (!hasStone) {
+        // 开局：返回中心区域
+        return [4 * SIZE + 4, 4 * SIZE + 5, 5 * SIZE + 4, 5 * SIZE + 5];
+    }
+    
+    for (let i = 0; i < SIZE * SIZE; i++) {
+        if (board[i] !== EMPTY) {
+            const r = Math.floor(i / SIZE);
+            const c = i % SIZE;
+            // 周围 2 格范围
+            for (let dr = -2; dr <= 2; dr++) {
+                for (let dc = -2; dc <= 2; dc++) {
+                    const nr = r + dr;
+                    const nc = c + dc;
+                    if (nr >= 0 && nr < SIZE && nc >= 0 && nc < SIZE) {
+                        const ni = nr * SIZE + nc;
+                        if (board[ni] === EMPTY) {
+                            candidates.add(ni);
+                        }
+                    }
+                }
+            }
+        }
+    }
+    
+    return Array.from(candidates);
+}
+
+function resetGame() {
+    initBoard();
+}
+
+function undoMove() {
+    if (moveHistory.length < 2 || gameOver) return;
+    
+    for (let i = 0; i < 2; i++) {
+        const lastMove = moveHistory.pop();
+        board[lastMove.index] = EMPTY;
+    }
+    
+    currentPlayer = HUMAN;
+    renderBoard();
+    updateStatus();
+}
+
+function clearScore() {
+    scores = { X: 0, O: 0 };
+    document.getElemen
 
 
 
