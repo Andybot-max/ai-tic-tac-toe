@@ -305,6 +305,156 @@ function updateScore(winner) {
     document.getElementById('scoreX').textContent = scores.X;
     document.getElementById('scoreO').textContent = scores.O;
 }
+function aiMove() {
+    if (gameOver) return;
+    
+    const depth = parseInt(document.getElementById('difficulty').value);
+    const bestMove = getBestMove(depth);
+    
+    if (bestMove !== -1) {
+        makeMove(bestMove, AI);
+    }
+}
+
+function getBestMove(depth) {
+    let bestScore = -Infinity;
+    let bestMove = -1;
+    
+    const moves = getAvailableMoves();
+    
+    // 先检查能否直接赢
+    for (const move of moves) {
+        board[move] = AI;
+        if (checkWin(AI)) {
+            board[move] = EMPTY;
+            return move;
+        }
+        board[move] = EMPTY;
+    }
+    
+    // 再检查是否需要堵对方
+    for (const move of moves) {
+        board[move] = HUMAN;
+        if (checkWin(HUMAN)) {
+            board[move] = EMPTY;
+            return move;
+        }
+        board[move] = EMPTY;
+    }
+    
+    // 使用 minimax 搜索
+    for (const move of moves) {
+        board[move] = AI;
+        const score = minimax(board, depth - 1, false, -Infinity, Infinity);
+        board[move] = EMPTY;
+        
+        if (score > bestScore) {
+            bestScore = score;
+            bestMove = move;
+        }
+    }
+    
+    return bestMove;
+}
+
+function minimax(board, depth, isMaximizing, alpha, beta) {
+    if (checkWin(AI)) return 10000 - depth * 100;
+    if (checkWin(HUMAN)) return -10000 + depth * 100;
+    if (depth === 0 || isBoardFull()) return evaluate(board);
+    
+    const moves = getAvailableMoves();
+    
+    if (isMaximizing) {
+        let maxScore = -Infinity;
+        for (const move of moves) {
+            board[move] = AI;
+            const score = minimax(board, depth - 1, false, alpha, beta);
+            board[move] = EMPTY;
+            maxScore = Math.max(maxScore, score);
+            alpha = Math.max(alpha, score);
+            if (beta <= alpha) break;
+        }
+        return maxScore;
+    } else {
+        let minScore = Infinity;
+        for (const move of moves) {
+            board[move] = HUMAN;
+            const score = minimax(board, depth - 1, true, alpha, beta);
+            board[move] = EMPTY;
+            minScore = Math.min(minScore, score);
+            beta = Math.min(beta, score);
+            if (beta <= alpha) break;
+        }
+        return minScore;
+    }
+}
+
+function evaluate(board) {
+    let score = 0;
+    
+    for (const line of winLines) {
+        const lineValues = line.map(i => board[i]);
+        const aiCount = lineValues.filter(v => v === AI).length;
+        const humanCount = lineValues.filter(v => v === HUMAN).length;
+        
+        if (aiCount > 0 && humanCount === 0) {
+            score += Math.pow(10, aiCount);
+        } else if (humanCount > 0 && aiCount === 0) {
+            score -= Math.pow(10, humanCount);
+        }
+    }
+    
+    // 中心位置加分
+    const center = Math.floor(SIZE / 2);
+    const centerIndices = [
+        (center - 1) * SIZE + (center - 1),
+        (center - 1) * SIZE + center,
+        center * SIZE + (center - 1),
+        center * SIZE + center
+    ];
+    centerIndices.forEach(i => {
+        if (board[i] === AI) score += 5;
+        if (board[i] === HUMAN) score -= 5;
+    });
+    
+    return score;
+}
+
+function getAvailableMoves() {
+    const moves = [];
+    for (let i = 0; i < SIZE * SIZE; i++) {
+        if (board[i] === EMPTY) moves.push(i);
+    }
+    return moves;
+}
+
+function resetGame() {
+    initBoard();
+}
+
+function undoMove() {
+    if (moveHistory.length < 2 || gameOver) return;
+    
+    for (let i = 0; i < 2; i++) {
+        const lastMove = moveHistory.pop();
+        board[lastMove.index] = EMPTY;
+    }
+    
+    currentPlayer = HUMAN;
+    renderBoard();
+    updateStatus();
+}
+
+function clearScore() {
+    scores = { X: 0, O: 0 };
+    document.getElementById('scoreX').textContent = '0';
+    document.getElementById('scoreO').textContent = '0';
+}
+
+initBoard();
+</script>
+</body>
+</html>
 
 
 
