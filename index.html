@@ -1,239 +1,222 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>10×10 连五棋 AI</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            padding: 20px;
-            color: #333;
-        }
-
-        h1 {
-            color: white;
-            margin-bottom: 10px;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
-        }
-
-        .controls {
-            display: flex;
-            gap: 15px;
-            margin-bottom: 15px;
-            flex-wrap: wrap;
-            justify-content: center;
-        }
-
-        .controls select, .controls button {
-            padding: 10px 20px;
-            border: none;
-            border-radius: 8px;
-            font-size: 16px;
-            cursor: pointer;
-            transition: transform 0.2s, box-shadow 0.2s;
-        }
-
-        .controls select {
-            background: white;
-            border: 2px solid #667eea;
-        }
-
-        .controls button {
-            background: #ff6b6b;
-            color: white;
-            font-weight: bold;
-        }
-
-        .controls button:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
-        }
-
-        .controls button.secondary {
-            background: #4ecdc4;
-        }
-
-        #status-text {
-            color: white;
-            font-size: 20px;
-            margin-bottom: 10px;
-            font-weight: bold;
-            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
-        }
-
-        #score-text {
-            color: rgba(255,255,255,0.9);
-            font-size: 16px;
-            margin-bottom: 20px;
-        }
-        #board {
-            display: grid;
-            grid-template-columns: repeat(10, 1fr);
-            gap: 2px;
-            background: #333;
-            padding: 10px;
-            border-radius: 10px;
-            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
-        }
-
-        .cell {
-            width: 45px;
-            height: 45px;
-            background: #f0f0f0;
-            border-radius: 5px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 24px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: background 0.2s, transform 0.1s;
-        }
-
-        .cell:hover:not(.occupied) {
-            background: #e0e0e0;
-            transform: scale(1.05);
-        }
-
-        .cell.x {
-            background: #ff6b6b;
-            color: white;
-        }
-
-        .cell.o {
-            background: #4ecdc4;
-            color: white;
-        }
-
-        .cell.win-line {
-            animation: pulse 0.5s ease-in-out infinite alternate;
-        }
-
-        @keyframes pulse {
-            from { transform: scale(1); }
-            to { transform: scale(1.1); }
-        }
-
-        #result-modal {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0,0,0,0.7);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            z-index: 1000;
-        }
-
-        #result-modal.hidden {
-            display: none;
-        }
-
-        .modal-content {
-            background: white;
-            padding: 40px;
-            border-radius: 15px;
-            text-align: center;
-            box-shadow: 0 10px 50px rgba(0,0,0,0.5);
-        }
-
-        .modal-content h2 {
-            font-size: 32px;
-            margin-bottom: 20px;
-            color: #333;
-        }
-
-        .modal-content button {
-            padding: 12px 30px;
-            font-size: 18px;
-            background: #667eea;
-            color: white;
-            border: none;
-            border-radius: 8px;
-            cursor: pointer;
-            transition: transform 0.2s;
-        }
-
-        .modal-content button:hover {
-            transform: translateY(-2px);
-        }
-
-        #loading {
-            color: white;
-            font-size: 18px;
-            margin-top: 20px;
-        }
-
-        @media (max-width: 600px) {
-            .cell {
-                width: 32px;
-                height: 32px;
-                font-size: 16px;
-            }
-            #board {
-                gap: 1px;
-                padding: 5px;
-            }
-        }
-    </style>
-  </head>
+<meta charset="UTF-8">
+<title>五子棋</title>
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+  body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #fdf6ec 0%, #f5e6d3 100%);
+    font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+    color: #5a4a3a;
+  }
+  h1 {
+    font-size: 28px;
+    font-weight: 600;
+    margin-bottom: 16px;
+    letter-spacing: 4px;
+    color: #6b5344;
+  }
+  #status {
+    font-size: 18px;
+    margin-bottom: 12px;
+    padding: 6px 20px;
+    background: rgba(255,255,255,0.6);
+    border-radius: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  #board {
+    display: grid;
+    grid-template-columns: repeat(10, 42px);
+    grid-template-rows: repeat(10, 42px);
+    background: #e8d5b7;
+    border: 3px solid #b89b7a;
+    border-radius: 8px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+    overflow: hidden;
+  }
+  .cell {
+    width: 42px;
+    height: 42px;
+    border: 1px solid rgba(139,115,85,0.3);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s;
+  }
+  .cell:hover {
+    background: rgba(255,255,255,0.3);
+  }
+  .stone {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .black {
+    background: radial-gradient(circle at 35% 35%, #555, #1a1a1a);
+    box-shadow: 1px 2px 4px rgba(0,0,0,0.3);
+  }
+  .white {
+    background: radial-gradient(circle at 35% 35%, #fff, #ddd);
+    box-shadow: 1px 2px 4px rgba(0,0,0,0.15);
+  }
+  #score {
+    margin-top: 16px;
+    font-size: 16px;
+    padding: 8px 24px;
+    background: rgba(255,255,255,0.6);
+    border-radius: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+  }
+  #score span {
+    margin: 0 10px;
+  }
+  .btn {
+    margin-top: 14px;
+    padding: 10px 32px;
+    font-size: 16px;
+    border: none;
+    border-radius: 24px;
+    background: #b89b7a;
+    color: #fff;
+    cursor: pointer;
+    letter-spacing: 2px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    transition: background 0.2s, transform 0.1s;
+  }
+  .btn:hover {
+    background: #a08060;
+  }
+  .btn:active {
+    transform: scale(0.97);
+  }
+</style>
+</head>
 <body>
-    <h1> 10×10 连五棋 AI</h1>
-    
-    <div class="controls">
-        <select id="difficulty">
-            <option value="easy">简单</option>
-            <option value="medium">中等</option>
-            <option value="hard" selected>困难</option>
-        </select>
-        <button id="restart-btn">重新开始</button>
-        <button id="clear-btn" class="secondary">清空比分</button>
-    </div>
 
-    <div id="status-text">加载中...</div>
-    <div id="score-text">你: 0  AI: 0  平局: 0</div>
+<h1>五 子 棋</h1>
+<div id="status">黑棋先手</div>
+<div id="board"></div>
+<div id="score">
+  <span> 黑棋: <b id="scoreBlack">0</b></span>
+  <span> 白棋: <b id="scoreWhite">0</b></span>
+</div>
+<button class="btn" onclick="restart()">重新开始</button>
+<script>
+const SIZE = 10;
+let board = [];
+let currentPlayer = 1;
+let gameOver = false;
+let score = { 1: 0, 2: 0 };
 
-    <div id="board"></div>
+const boardEl = document.getElementById('board');
+const statusEl = document.getElementById('status');
+const scoreBlackEl = document.getElementById('scoreBlack');
+const scoreWhiteEl = document.getElementById('scoreWhite');
 
-    <div id="result-modal" class="hidden">
-        <div class="modal-content">
-            <h2 id="modal-text">游戏结束</h2>
-            <button id="modal-close">再来一局</button>
-        </div>
-    </div>
+function init() {
+  board = [];
+  for (let i = 0; i < SIZE; i++) {
+    board.push(new Array(SIZE).fill(0));
+  }
+  currentPlayer = 1;
+  gameOver = false;
+  render();
+  statusEl.textContent = '黑棋先手';
+}
 
-    <div id="loading"> 正在加载 Python 环境...</div>
+function render() {
+  boardEl.innerHTML = '';
+  for (let i = 0; i < SIZE; i++) {
+    for (let j = 0; j < SIZE; j++) {
+      const cell = document.createElement('div');
+      cell.className = 'cell';
+      if (board[i][j] !== 0) {
+        const stone = document.createElement('div');
+        stone.className = 'stone ' + (board[i][j] === 1 ? 'black' : 'white');
+        cell.appendChild(stone);
+      }
+      cell.onclick = () => handleClick(i, j);
+      boardEl.appendChild(cell);
+    }
+  }
+}
 
-    <!-- 加载 Pyodide -->
-    <script src="https://cdn.jsdelivr.net/pyodide/v0.24.1/full/pyodide.js"></script>
-    <script>
-        async function main() {
-            const pyodide = await loadPyodide();
-            document.getElementById('loading').style.display = 'none';
-            
-            // 加载 Python 脚本
-            const response = await fetch('script.py');
-            const code = await response.text();
-            await pyodide.runPythonAsync(code);
-        }
-        main();
-    </script>
+function handleClick(i, j) {
+  if (gameOver || board[i][j] !== 0) return;
+
+  board[i][j] = currentPlayer;
+  render();
+
+  if (checkWin(i, j)) {
+    const winner = currentPlayer === 1 ? ' 黑棋' : ' 白棋';
+    statusEl.textContent = winner + ' 获胜！';
+    score[currentPlayer]++;
+    updateScore();
+    gameOver = true;
+    return;
+  }
+
+  if (isFull()) {
+    statusEl.textContent = '平局！';
+    gameOver = true;
+    return;
+  }
+
+  currentPlayer = currentPlayer === 1 ? 2 : 1;
+  statusEl.textContent = (currentPlayer === 1 ? ' 黑棋' : ' 白棋') + ' 的回合';
+}
+
+function checkWin(x, y) {
+  const player = board[x][y];
+  const dirs = [[0,1],[1,0],[1,1],[1,-1]];
+
+  for (const [dx, dy] of dirs) {
+    let count = 1;
+    for (let k = 1; k < 5; k++) {
+      const nx = x + dx * k, ny = y + dy * k;
+      if (nx >= 0 && nx < SIZE && ny >= 0 && ny < SIZE && board[nx][ny] === player) count++;
+      else break;
+    }
+    for (let k = 1; k < 5; k++) {
+      const nx = x - dx * k, ny = y - dy * k;
+      if (nx >= 0 && nx < SIZE && ny >= 0 && ny < SIZE && board[nx][ny] === player) count++;
+      else break;
+    }
+    if (count >= 5) return true;
+  }
+  return false;
+}
+
+function isFull() {
+  for (let i = 0; i < SIZE; i++)
+    for (let j = 0; j < SIZE; j++)
+      if (board[i][j] === 0) return false;
+  return true;
+}
+
+function updateScore() {
+  scoreBlackEl.textContent = score[1];
+  scoreWhiteEl.textContent = score[2];
+}
+
+function restart() {
+  init();
+}
+
+init();
+</script>
 </body>
 </html>
-
-    
 
