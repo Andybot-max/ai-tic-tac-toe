@@ -288,28 +288,46 @@ function evaluateBoard() {
     }
     return score;
 }
+// 评估单个棋子的价值
+        function evaluatePoint(r, c, player) {
+            let score = 0;
+            const dirs = [[0,1], [1,0], [1,1], [1,-1]]; // 横、竖、两条对角线
 
-// 评估单个棋子在四个方向上的价值
-function evaluatePoint(r, c, player) {
-    let score = 0;
-    const dirs = [[0,1], [1,0], [1,1], [1,-1]]; // 横、竖、两条对角线
-    
-    for (let [dr, dc] of dirs) {
-        let count = 1;   // 连子数量
-        let empty = 0;   // 两端空位数量
-        
-        // 正方向扫描
-        for (let i = 1; i < 5; i++) {
-            let nr = r + dr*i, nc = c + dc*i;
-            if (nr < 0 || nr >= SIZE || nc < 0 || nc >= SIZE) break;
-            if (board[nr][nc] === player) count++;
-            else if (board[nr][nc] === 0) { empty++; break; }
-            else break; // 被对方堵住
-        }
-        // 反方向扫描
-        for (let i = 1; i < 5; i++) {
-            let nr = r - d
-// 胜负判定：检查刚落子的位置是否形成五连
+            for (let [dr, dc] of dirs) {
+                let count = 1; // 连子数量
+                let empty = 0; // 两端空位数量
+
+                // 正方向扫描
+                for (let i = 1; i < 5; i++) {
+                    let nr = r + dr*i, nc = c + dc*i;
+                    if (nr < 0 || nr >= SIZE || nc < 0 || nc >= SIZE) break;
+                    if (board[nr][nc] === player) count++;
+                    else if (board[nr][nc] === 0) { empty++; break; }
+                    else break; // 被对方堵住
+                }
+
+                // 反方向扫描
+                for (let i = 1; i < 5; i++) {
+                    let nr = r - dr*i, nc = c - dc*i;
+                    if (nr < 0 || nr >= SIZE || nc < 0 || nc >= SIZE) break;
+                    if (board[nr][nc] === player) count++;
+                    else if (board[nr][nc] === 0) { empty++; break; }
+                    else break;
+                }
+
+                // 简单的评分逻辑（根据连子数和空位数）
+                if (count >= 5) score += 100000;
+                else if (count === 4 && empty === 2) score += 10000;
+                else if (count === 4 && empty === 1) score += 1000;
+                else if (count === 3 && empty === 2) score += 500;
+                else if (count === 3 && empty === 1) score += 100;
+                else if (count === 2 && empty === 2) score += 50;
+                else if (count === 2 && empty === 1) score += 10;
+            }
+            return score;
+        } // <--- 这里的右花括号千万别漏了！
+
+
 function checkWin(row, col, player) {
     const dirs = [[0,1], [1,0], [1,1], [1,-1]];
     for (let [dr, dc] of dirs) {
